@@ -161,7 +161,8 @@ class _LightWeightDecoder(nn.Module):
 
     def forward(self, features: Sequence[Tensor]) -> Tensor:
         inner_feats = [block(feat) for block, feat in zip(self.blocks, features, strict=True)]
-        return sum(inner_feats) / len(inner_feats)
+        total = sum(inner_feats[1:], start=inner_feats[0])
+        return total / len(inner_feats)
 
 
 class FarSegHead(nn.Module):
