@@ -130,6 +130,21 @@ def test_export_changestar_to_onnx(configs_dir: Path, tmp_path: Path) -> None:
     assert onnx_path.is_file()
 
 
+def test_export_changedcnet_v3_to_onnx(configs_dir: Path, tmp_path: Path) -> None:
+    """ChangeDCNetV3: attention U-Net (transposed convs) + bilinear merges."""
+    from opencd_lite import build_model
+
+    detector = build_model(configs_dir / "changedcnet" / "changedcnet_v3_256x256_40k_levircd.py")
+    onnx_path = export_onnx(
+        detector,
+        tmp_path / "changedcnet_v3.onnx",
+        input_size=(64, 64),
+        verify=True,
+        atol=1e-4,
+    )
+    assert onnx_path.is_file()
+
+
 def test_export_tinycd_v2_to_onnx(configs_dir: Path, tmp_path: Path) -> None:
     """TinyCD v2: TinyNet backbone + TinyBlock FPN + priori-attn head."""
     from opencd_lite import build_model

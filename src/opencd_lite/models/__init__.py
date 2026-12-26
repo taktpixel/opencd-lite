@@ -8,6 +8,7 @@ be imported here.
 from .ban import BitemporalAdapterHead
 from .bit_head import BITHead
 from .cgnet import CGNet
+from .changedcnet import ChangeDCNetV3
 from .changer_head import Changer
 from .ds_fpn_head import DS_FPNHead
 from .farseg import ChangeStarHead, FarSegFPN, FarSegHead
@@ -40,6 +41,7 @@ __all__ = [
     "BITHead",
     "BitemporalAdapterHead",
     "CGNet",
+    "ChangeDCNetV3",
     "ChangeStarHead",
     "Changer",
     "ChannelExchange",

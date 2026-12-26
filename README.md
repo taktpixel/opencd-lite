@@ -31,8 +31,11 @@ Lightweight, mmlab-free PyTorch implementation of [Open-CD](https://github.com/l
 | ChangeStar (FarSeg) | [Change is Everywhere (ICCV 2021)](https://arxiv.org/abs/2108.07002) | `FarSegFPN` + `ChangeStarHead` | [changestar_farseg_1x96_512x512_40k_levircd.pth](https://huggingface.co/likyoo/Open-CD_Model_Zoo/resolve/main/LEVIR-CD/changestar_farseg_1x96_512x512_40k_levircd.pth) |
 | TinyCD v2 (S/B/L) | [TinyCD v2 (Open-CD technical report)](https://arxiv.org/abs/2407.15317) | `TinyNet` + `TinyHead` | — (no published checkpoint; verified architecturally against upstream) |
 | BAN (ViT-L/14 CLIP + MiT-b0) | [A New Learning Paradigm for Foundation Model-based RS Change Detection (TGRS 2024)](https://arxiv.org/abs/2312.01163) | `mmseg.VisionTransformer` + `BitemporalAdapterHead` | [ban_vit-l14-clip_mit-b0_512x512_40k_levircd.pth](https://huggingface.co/likyoo/Open-CD_Model_Zoo/resolve/main/LEVIR-CD/ban_vit-l14-clip_mit-b0_512x512_40k_levircd.pth) |
+| ChangeDCNetV3 | — (Taktpixel in-house model for print inspection; [ChangeNet](https://arxiv.org/abs/1812.05815)-style siamese CNN with a multi-scale attention U-Net) | `ChangeDCNetV3` | — (opencd-lite original, not part of upstream Open-CD; no published checkpoint) |
 
 Checkpoints come from the official [Open-CD Model Zoo](https://huggingface.co/likyoo/Open-CD_Model_Zoo) on Hugging Face and load as-is (see `load_opencd_checkpoint`). More models will be ported incrementally.
+
+**ChangeDCNetV3** is the one model here that does not come from Open-CD: it is a purely convolutional, attention-gated network originally built as an image-level classifier for print inspection, rearranged in opencd-lite for dense (per-pixel) change detection with full-resolution output. Its config (`configs/changedcnet/`) follows the Open-CD config format but only works with opencd-lite, and it has to be trained on your own data.
 
 ## Installation
 

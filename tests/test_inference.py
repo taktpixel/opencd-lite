@@ -138,6 +138,18 @@ def test_build_model_from_ifn_config(configs_dir: Path) -> None:
     assert mask.shape == (64, 64)
 
 
+def test_build_model_from_changedcnet_v3_config(configs_dir: Path) -> None:
+    detector = build_model(configs_dir / "changedcnet" / "changedcnet_v3_256x256_40k_levircd.py")
+    assert detector.decode_head is None
+    assert detector.inference_cfg.mode == "whole"
+    assert detector.inference_cfg.out_channels == 1
+    assert detector.inference_cfg.threshold == 0.5
+
+    mask = detector.predict(_random_image(64, 64), _random_image(64, 64))
+    assert mask.shape == (64, 64)
+    assert set(np.unique(mask)) <= {0, 1}
+
+
 def test_build_model_from_fc_siam_configs(configs_dir: Path) -> None:
     """FC-Siam configs use a parametric FCNHead: 2-class logits, argmax."""
     for name in ("fc_ef", "fc_siam_diff", "fc_siam_conc"):

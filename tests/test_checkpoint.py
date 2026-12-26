@@ -273,6 +273,26 @@ def test_load_changestar_checkpoint_round_trip(configs_dir: Path, tmp_path: Path
         assert torch.equal(fresh(x1, x2), source(x1, x2))
 
 
+def test_load_changedcnet_v3_checkpoint_round_trip(configs_dir: Path, tmp_path: Path) -> None:
+    """ChangeDCNetV3: dual-input backbone with identity heads."""
+    from opencd_lite import build_model
+
+    config = configs_dir / "changedcnet" / "changedcnet_v3_256x256_40k_levircd.py"
+    source = build_model(config)
+    path = tmp_path / "changedcnet_v3.pth"
+    _make_opencd_style_checkpoint(source.backbone, path)
+
+    fresh = build_model(config, checkpoint=path)
+    assert torch.equal(
+        fresh.backbone.attention.attention1.weight,
+        source.backbone.attention.attention1.weight,
+    )
+    x1 = torch.randn(1, 3, 64, 64)
+    x2 = torch.randn(1, 3, 64, 64)
+    with torch.inference_mode():
+        assert torch.equal(fresh(x1, x2), source(x1, x2))
+
+
 def test_load_tinycd_v2_checkpoint_round_trip(configs_dir: Path, tmp_path: Path) -> None:
     """TinyCD v2: dual-input TinyNet + TinyBlock FPN neck + priori-attn head."""
     from opencd_lite import build_model

@@ -31,8 +31,11 @@
 | ChangeStar (FarSeg) | [Change is Everywhere (ICCV 2021)](https://arxiv.org/abs/2108.07002) | `FarSegFPN` + `ChangeStarHead` | [changestar_farseg_1x96_512x512_40k_levircd.pth](https://huggingface.co/likyoo/Open-CD_Model_Zoo/resolve/main/LEVIR-CD/changestar_farseg_1x96_512x512_40k_levircd.pth) |
 | TinyCD v2 (S/B/L) | [TinyCD v2 (Open-CD technical report)](https://arxiv.org/abs/2407.15317) | `TinyNet` + `TinyHead` | —（公開 checkpoint なし。本家実装とのアーキテクチャ一致検証済み） |
 | BAN (ViT-L/14 CLIP + MiT-b0) | [A New Learning Paradigm for Foundation Model-based RS Change Detection (TGRS 2024)](https://arxiv.org/abs/2312.01163) | `mmseg.VisionTransformer` + `BitemporalAdapterHead` | [ban_vit-l14-clip_mit-b0_512x512_40k_levircd.pth](https://huggingface.co/likyoo/Open-CD_Model_Zoo/resolve/main/LEVIR-CD/ban_vit-l14-clip_mit-b0_512x512_40k_levircd.pth) |
+| ChangeDCNetV3 | —（印刷検査向けの Taktpixel 社内モデル。[ChangeNet](https://arxiv.org/abs/1812.05815) 系のシャム CNN にマルチスケールのアテンション U-Net を組み合わせた構成） | `ChangeDCNetV3` | —（opencd-lite 独自モデルで本家 Open-CD には存在しない。公開 checkpoint なし） |
 
 checkpoint は Hugging Face 上の公式 [Open-CD Model Zoo](https://huggingface.co/likyoo/Open-CD_Model_Zoo) のものをそのままロードできます（`load_opencd_checkpoint` 参照）。今後インクリメンタルに追加していきます。
+
+**ChangeDCNetV3** は、ここに挙げた中で唯一 Open-CD 由来ではないモデルです。もともと印刷検査向けに画像単位の分類モデルとして作られた、畳み込みのみで構成されるアテンションゲート付きネットワークを、opencd-lite で画素単位の変化検出（入力と同じ解像度で出力）向けに組み替えています。config（`configs/changedcnet/`）は Open-CD の config 形式に従っていますが opencd-lite でのみ動作し、利用には手元のデータでの学習が必要です。
 
 ## インストール
 
