@@ -132,11 +132,11 @@ def test_decode_head_is_trained(synthetic_dataset_root: Path, tmp_path: Path, co
     assert "val/f1" in trainer.callback_metrics
 
 
-def test_changedcnet_v3_trains_with_deep_supervision(
+def test_multidiffnet_trains_with_deep_supervision(
     synthetic_dataset_root: Path, tmp_path: Path, configs_dir
 ) -> None:
-    """ChangeDCNetV3's config supervises the attention maps next to the output."""
-    config = load_config(configs_dir / "changedcnet" / "changedcnet_v3_256x256_40k_levircd.py")
+    """MultiDiffNet's config supervises the attention maps next to the output."""
+    config = load_config(configs_dir / "multidiffnet" / "multidiffnet_256x256_40k_levircd.py")
     specs = head_loss_specs_from_config(config["model"])
     assert specs == (
         HeadLossSpec(indices=(-1,), use_sigmoid=True, apply_decode_head=False),

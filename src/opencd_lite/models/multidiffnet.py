@@ -1,19 +1,30 @@
-"""ChangeDCNetV3: attention-gated convolutional change detection network.
+"""MultiDiffNet: multi-level difference fusion with U-Net attention.
 
-ChangeDCNetV3 is a purely convolutional siamese network developed at
-Taktpixel for print inspection, where the changes of interest are small
-and thin (missing dots, hairlines, slight misregistration). A U-Net
-shaped attention branch predicts one spatial attention map per scale
-from the fused bi-temporal features; the maps gate those features before
-they are merged, which keeps fine differences visible to the classifier.
+Reference:
+    T. Tamaki and T. Nagao, "Deep Learning Classification Model for Print
+    Inspection Using Multi Difference Fusion Layer Utilizing Attention
+    Architecture," Journal of Printing Science and Technology, vol. 59,
+    no. 6, pp. 308-315, 2022. https://doi.org/10.11413/nig.59.308
 
-Unlike the other models in this package, ChangeDCNetV3 is **not** part
-of upstream Open-CD. It is adapted from Taktpixel's in-house Keras
-implementation, which is an image-level *classifier* (global pooling +
-dense layer on top of the fused features). This port keeps the siamese
-encoder, the subtract fusion, the attention U-Net, the attention gating
-and the multi-scale merge of the original, and rearranges the rest for
-dense prediction:
+MultiDiffNet is a purely convolutional siamese network proposed for
+print inspection, where the differences of interest between the master
+image and the inspected image are small and thin. Shared-weight
+convolution blocks extract features at several resolutions; a
+*difference fusion layer* combines the two feature sets at every
+resolution; a U-Net shaped attention section predicts one spatial
+attention map per resolution, which gates the fused features before
+they are merged. This lets the network extract features regardless of
+the spatial extent of a difference, and the attention maps show which
+regions the decision is based on.
+
+Unlike the other models in this package, MultiDiffNet is **not** part of
+upstream Open-CD. It is ported from the authors' Keras implementation
+(developed at Taktpixel Co., Ltd., where the model was called
+``ChangeDCNetV3``), which is an image-level *classifier* (global pooling
++ dense layer on top of the fused features), as in the paper. This port
+keeps the feature extraction section, the difference fusion layers, the
+attention section, the attention gating and the multi-scale merge, and
+rearranges the classification section for dense prediction:
 
 * the three pooled convolution blocks and the global-pooling classifier
   are replaced by the same blocks *without* pooling, so the trunk stays
@@ -26,12 +37,9 @@ dense prediction:
   outputs of IFN.
 
 There are consequently no published checkpoints, and weights of the
-Keras classifier cannot be loaded.
-
-Reference (the architecture family the original implementation started
-from):
-    A. Varghese et al., "ChangeNet: A Deep Learning Architecture for
-    Visual Change Detection," ECCV Workshops, 2018.
+Keras classifier cannot be loaded. The accuracy reported in the paper
+refers to the classification model, not to this dense-prediction
+variant.
 """
 
 from __future__ import annotations
@@ -53,7 +61,7 @@ _SIZE_DIVISOR = 16
 
 
 def make_norm(channels: int) -> nn.BatchNorm2d:
-    """Create the normalization layer used throughout ChangeDCNetV3."""
+    """Create the normalization layer used throughout MultiDiffNet."""
     return nn.BatchNorm2d(channels, eps=_BN_EPS, momentum=_BN_MOMENTUM)
 
 
@@ -234,8 +242,8 @@ def _gate(feature: Tensor, attention_logits: Tensor) -> Tensor:
     return torch.cat([feature + feature * attention, attention], dim=1)
 
 
-@register_model("ChangeDCNetV3")
-class ChangeDCNetV3(nn.Module):
+@register_model("MultiDiffNet")
+class MultiDiffNet(nn.Module):
     """Attention-gated convolutional change detection network.
 
     See the module docstring for how this dense-prediction port relates
@@ -280,7 +288,7 @@ class ChangeDCNetV3(nn.Module):
     ) -> None:
         super().__init__()
         if len(encoder_channels) != 4:
-            raise ValueError("ChangeDCNetV3 expects exactly 4 encoder stages")
+            raise ValueError("MultiDiffNet expects exactly 4 encoder stages")
         if num_trunk_blocks < 1:
             raise ValueError("num_trunk_blocks must be at least 1")
 
@@ -346,7 +354,7 @@ class ChangeDCNetV3(nn.Module):
             height, width = t1.shape[-2:]
             if height % _SIZE_DIVISOR or width % _SIZE_DIVISOR:
                 raise ValueError(
-                    f"ChangeDCNetV3 needs an input height and width divisible by "
+                    f"MultiDiffNet needs an input height and width divisible by "
                     f"{_SIZE_DIVISOR}, got {height}x{width}. Pad or crop the images "
                     f"(ChangeDetector.predict pads automatically)."
                 )

@@ -1,8 +1,9 @@
 # model settings
 #
-# NOTE: ChangeDCNetV3 is an opencd-lite original (ported from Taktpixel's
-# in-house classifier and rearranged for dense prediction). It does not
-# exist in upstream Open-CD, so this config only works with opencd-lite.
+# NOTE: MultiDiffNet (https://doi.org/10.11413/nig.59.308) is not part of
+# upstream Open-CD. opencd-lite ports the authors' classification model
+# and rearranges it for dense prediction, so this config only works with
+# opencd-lite.
 norm_cfg = dict(type='SyncBN', requires_grad=True)
 data_preprocessor = dict(
     type='DualInputSegDataPreProcessor',
@@ -18,7 +19,7 @@ model = dict(
     data_preprocessor=data_preprocessor,
     pretrained=None,
     backbone=dict(
-        type='ChangeDCNetV3',
+        type='MultiDiffNet',
         in_channels=3,
         encoder_channels=(32, 64, 128, 256),
         middle_channels=32,

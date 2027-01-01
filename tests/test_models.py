@@ -35,10 +35,10 @@ def test_ifn_encoder_is_shared_and_frozen(ifn_small) -> None:
     assert all(p.grad is None for p in ifn_small.encoder1.parameters())
 
 
-def test_changedcnet_v3_forward_shapes() -> None:
-    from opencd_lite import ChangeDCNetV3
+def test_multidiffnet_forward_shapes() -> None:
+    from opencd_lite import MultiDiffNet
 
-    model = ChangeDCNetV3().eval()
+    model = MultiDiffNet().eval()
     with torch.inference_mode():
         outputs = model(torch.randn(2, 3, 64, 64), torch.randn(2, 3, 64, 64))
     assert len(outputs) == 6
@@ -48,10 +48,10 @@ def test_changedcnet_v3_forward_shapes() -> None:
         assert logits.shape == (2, 1, size, size)
 
 
-def test_changedcnet_v3_custom_widths() -> None:
-    from opencd_lite import ChangeDCNetV3
+def test_multidiffnet_custom_widths() -> None:
+    from opencd_lite import MultiDiffNet
 
-    model = ChangeDCNetV3(
+    model = MultiDiffNet(
         in_channels=1,
         encoder_channels=(8, 8, 16, 16),
         middle_channels=8,
@@ -68,12 +68,12 @@ def test_changedcnet_v3_custom_widths() -> None:
     assert outputs[-1].shape == (1, 2, 32, 48)
 
 
-def test_changedcnet_v3_rejects_sizes_not_divisible_by_16() -> None:
+def test_multidiffnet_rejects_sizes_not_divisible_by_16() -> None:
     import pytest
 
-    from opencd_lite import ChangeDCNetV3
+    from opencd_lite import MultiDiffNet
 
-    model = ChangeDCNetV3(
+    model = MultiDiffNet(
         encoder_channels=(8, 8, 16, 16),
         middle_channels=8,
         attention_channels=4,
@@ -87,8 +87,8 @@ def test_changedcnet_v3_rejects_sizes_not_divisible_by_16() -> None:
             model(torch.randn(1, 3, height, width), torch.randn(1, 3, height, width))
 
 
-def test_changedcnet_v3_fusion_and_attention_levels() -> None:
-    from opencd_lite.models.changedcnet import AttentionUNet, SiameseEncoder, fuse_subtract
+def test_multidiffnet_fusion_and_attention_levels() -> None:
+    from opencd_lite.models.multidiffnet import AttentionUNet, SiameseEncoder, fuse_subtract
 
     a = torch.full((1, 2, 4, 4), 3.0)
     b = torch.full((1, 2, 4, 4), 1.0)
@@ -630,7 +630,6 @@ def test_registry_contains_supported_models() -> None:
 
     assert available_models() == [
         "CGNet",
-        "ChangeDCNetV3",
         "FC_EF",
         "FC_Siam_conc",
         "FC_Siam_diff",
@@ -639,6 +638,7 @@ def test_registry_contains_supported_models() -> None:
         "IA_ResNetV1d",
         "IFN",
         "LightCDNet",
+        "MultiDiffNet",
         "SNUNet_ECAM",
         "TinyNet",
         "mmseg.MixVisionTransformer",

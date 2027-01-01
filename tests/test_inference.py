@@ -138,8 +138,8 @@ def test_build_model_from_ifn_config(configs_dir: Path) -> None:
     assert mask.shape == (64, 64)
 
 
-def test_build_model_from_changedcnet_v3_config(configs_dir: Path) -> None:
-    detector = build_model(configs_dir / "changedcnet" / "changedcnet_v3_256x256_40k_levircd.py")
+def test_build_model_from_multidiffnet_config(configs_dir: Path) -> None:
+    detector = build_model(configs_dir / "multidiffnet" / "multidiffnet_256x256_40k_levircd.py")
     assert detector.decode_head is None
     assert detector.inference_cfg.mode == "whole"
     assert detector.inference_cfg.out_channels == 1

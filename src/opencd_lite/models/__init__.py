@@ -8,7 +8,6 @@ be imported here.
 from .ban import BitemporalAdapterHead
 from .bit_head import BITHead
 from .cgnet import CGNet
-from .changedcnet import ChangeDCNetV3
 from .changer_head import Changer
 from .ds_fpn_head import DS_FPNHead
 from .farseg import ChangeStarHead, FarSegFPN, FarSegHead
@@ -19,6 +18,7 @@ from .ifn import IFN
 from .interaction import ChannelExchange, SpatialExchange, TwoIdentity
 from .lightcdnet import LightCDNet
 from .mit import MixVisionTransformer
+from .multidiffnet import MultiDiffNet
 from .necks import FeatureFusionNeck
 from .registry import (
     available_heads,
@@ -41,7 +41,7 @@ __all__ = [
     "BITHead",
     "BitemporalAdapterHead",
     "CGNet",
-    "ChangeDCNetV3",
+    "MultiDiffNet",
     "ChangeStarHead",
     "Changer",
     "ChannelExchange",
