@@ -27,9 +27,11 @@ model = dict(
         trunk_channels=256,
         num_trunk_blocks=3,
         refine_channels=32),
-    # Deep supervision of the five attention maps (1/16 ... 1/1). Remove
-    # this section to let the attention be learned freely, as in the
-    # original classification model.
+    # Deep supervision of the five attention maps (1/16 ... 1/1). The
+    # loss is summed over the five maps before loss_weight is applied, so
+    # 0.1 keeps the auxiliary total (0.5) below the main loss (1.0).
+    # Remove this section to let the attention be learned freely, as in
+    # the original classification model.
     auxiliary_head=dict(
         type='DSIdentityHead',
         in_channels=[1, 1, 1, 1, 1],
@@ -38,7 +40,7 @@ model = dict(
         num_classes=2,
         out_channels=1, # support single class
         loss_decode=dict(
-            type='mmseg.CrossEntropyLoss', use_sigmoid=True, loss_weight=0.4)),
+            type='mmseg.CrossEntropyLoss', use_sigmoid=True, loss_weight=0.1)),
     decode_head=dict(
         type='IdentityHead',
         in_channels=1,

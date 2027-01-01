@@ -48,6 +48,8 @@ from .registry import register_model
 #: ``momentum=0.99``) expressed in PyTorch terms.
 _BN_EPS = 1e-3
 _BN_MOMENTUM = 0.01
+#: The encoder halves the resolution four times.
+_SIZE_DIVISOR = 16
 
 
 def make_norm(channels: int) -> nn.BatchNorm2d:
@@ -336,6 +338,18 @@ class ChangeDCNetV3(nn.Module):
     def forward(
         self, t1: Tensor, t2: Tensor
     ) -> tuple[Tensor, Tensor, Tensor, Tensor, Tensor, Tensor]:
+        # Four 2x poolings are mirrored by 2x upsamplings; other sizes
+        # would only fail later with an opaque concatenation error. The
+        # check is skipped while tracing (ONNX export), where it would be
+        # baked in as a constant anyway.
+        if not torch.jit.is_tracing():
+            height, width = t1.shape[-2:]
+            if height % _SIZE_DIVISOR or width % _SIZE_DIVISOR:
+                raise ValueError(
+                    f"ChangeDCNetV3 needs an input height and width divisible by "
+                    f"{_SIZE_DIVISOR}, got {height}x{width}. Pad or crop the images "
+                    f"(ChangeDetector.predict pads automatically)."
+                )
         feats1 = self.encoder(t1)
         feats2 = self.encoder(t2)
         fused = [fuse_subtract(a, b) for a, b in zip(feats1, feats2, strict=True)]

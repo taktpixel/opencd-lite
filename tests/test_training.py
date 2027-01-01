@@ -140,8 +140,11 @@ def test_changedcnet_v3_trains_with_deep_supervision(
     specs = head_loss_specs_from_config(config["model"])
     assert specs == (
         HeadLossSpec(indices=(-1,), use_sigmoid=True, apply_decode_head=False),
-        HeadLossSpec(indices=(0, 1, 2, 3, 4), use_sigmoid=True, loss_weight=0.4),
+        HeadLossSpec(indices=(0, 1, 2, 3, 4), use_sigmoid=True, loss_weight=0.1),
     )
+    # The auxiliary loss is summed over its outputs before weighting; in
+    # total it must stay below the main prediction loss.
+    assert specs[1].loss_weight * len(specs[1].indices) < specs[0].loss_weight
 
     detector = build_model(config)
     detector.train()

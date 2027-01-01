@@ -68,6 +68,25 @@ def test_changedcnet_v3_custom_widths() -> None:
     assert outputs[-1].shape == (1, 2, 32, 48)
 
 
+def test_changedcnet_v3_rejects_sizes_not_divisible_by_16() -> None:
+    import pytest
+
+    from opencd_lite import ChangeDCNetV3
+
+    model = ChangeDCNetV3(
+        encoder_channels=(8, 8, 16, 16),
+        middle_channels=8,
+        attention_channels=4,
+        branch_channels=8,
+        trunk_channels=16,
+        num_trunk_blocks=1,
+        refine_channels=8,
+    ).eval()
+    for height, width in ((72, 64), (64, 40)):
+        with pytest.raises(ValueError, match="divisible by 16"):
+            model(torch.randn(1, 3, height, width), torch.randn(1, 3, height, width))
+
+
 def test_changedcnet_v3_fusion_and_attention_levels() -> None:
     from opencd_lite.models.changedcnet import AttentionUNet, SiameseEncoder, fuse_subtract
 
