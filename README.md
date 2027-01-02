@@ -31,8 +31,11 @@ Lightweight, mmlab-free PyTorch implementation of [Open-CD](https://github.com/l
 | ChangeStar (FarSeg) | [Change is Everywhere (ICCV 2021)](https://arxiv.org/abs/2108.07002) | `FarSegFPN` + `ChangeStarHead` | [changestar_farseg_1x96_512x512_40k_levircd.pth](https://huggingface.co/likyoo/Open-CD_Model_Zoo/resolve/main/LEVIR-CD/changestar_farseg_1x96_512x512_40k_levircd.pth) |
 | TinyCD v2 (S/B/L) | [TinyCD v2 (Open-CD technical report)](https://arxiv.org/abs/2407.15317) | `TinyNet` + `TinyHead` | — (no published checkpoint; verified architecturally against upstream) |
 | BAN (ViT-L/14 CLIP + MiT-b0) | [A New Learning Paradigm for Foundation Model-based RS Change Detection (TGRS 2024)](https://arxiv.org/abs/2312.01163) | `mmseg.VisionTransformer` + `BitemporalAdapterHead` | [ban_vit-l14-clip_mit-b0_512x512_40k_levircd.pth](https://huggingface.co/likyoo/Open-CD_Model_Zoo/resolve/main/LEVIR-CD/ban_vit-l14-clip_mit-b0_512x512_40k_levircd.pth) |
+| MultiDiffNet | [Deep Learning Classification Model for Print Inspection Using Multi Difference Fusion Layer Utilizing Attention Architecture (J. Printing Sci. Technol. 2022)](https://doi.org/10.11413/nig.59.308) | `MultiDiffNet` | — (not part of upstream Open-CD; no published checkpoint) |
 
 Checkpoints come from the official [Open-CD Model Zoo](https://huggingface.co/likyoo/Open-CD_Model_Zoo) on Hugging Face and load as-is (see `load_opencd_checkpoint`). More models will be ported incrementally.
+
+**MultiDiffNet** is the one model here that does not come from Open-CD. It was proposed for print inspection by T. Tamaki and T. Nagao ([doi:10.11413/nig.59.308](https://doi.org/10.11413/nig.59.308)): a purely convolutional siamese network that fuses the differences of the two images at several resolutions and gates them with U-Net attention maps. The paper's model is an image-level classifier; opencd-lite rearranges its classification section for dense (per-pixel) change detection with full-resolution output, so the accuracy reported in the paper does not apply to this variant. Its config (`configs/multidiffnet/`) follows the Open-CD config format but only works with opencd-lite, and it has to be trained on your own data.
 
 ## Installation
 

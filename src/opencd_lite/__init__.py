@@ -24,7 +24,7 @@ from __future__ import annotations
 import importlib
 from typing import TYPE_CHECKING, Any
 
-__version__ = "1.3.0"
+__version__ = "1.4.0"
 
 #: Public attribute -> submodule providing it. Imported on first access
 #: so a torch-free install can still use the ONNX inference path.
@@ -44,6 +44,7 @@ _LAZY_ATTRS: dict[str, str] = {
     "ChangeDetector": ".inference",
     "normalize_image": ".transforms",
     "CGNet": ".models",
+    "MultiDiffNet": ".models",
     "IFN": ".models",
     "FC_EF": ".models",
     "FC_Siam_conc": ".models",
@@ -102,6 +103,7 @@ if TYPE_CHECKING:
         IA_ResNetV1d,
         LightCDNet,
         MixVisionTransformer,
+        MultiDiffNet,
         ResNet,
         ResNetV1c,
         SegformerHead,
@@ -141,6 +143,7 @@ __all__ = [
     "BITHead",
     "BitemporalAdapterHead",
     "CGNet",
+    "MultiDiffNet",
     "ChangeStarHead",
     "Changer",
     "ConvSegHead",

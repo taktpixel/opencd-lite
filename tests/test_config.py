@@ -42,6 +42,19 @@ def test_load_ifn_config(configs_dir: Path) -> None:
     assert cfg.optim_wrapper.optimizer.lr == 0.001
 
 
+def test_load_multidiffnet_config(configs_dir: Path) -> None:
+    cfg = load_config(configs_dir / "multidiffnet" / "multidiffnet_256x256_40k_levircd.py")
+
+    assert cfg.model.type == "DIEncoderDecoder"
+    assert cfg.model.backbone.type == "MultiDiffNet"
+    assert tuple(cfg.model.backbone.encoder_channels) == (32, 64, 128, 256)
+    # The five attention maps are deeply supervised; the last output is
+    # the prediction.
+    assert list(cfg.model.auxiliary_head.in_index) == [0, 1, 2, 3, 4]
+    assert cfg.model.decode_head.in_index == -1
+    assert cfg.model.decode_head.threshold == 0.5
+
+
 def test_load_bit_config(configs_dir: Path) -> None:
     cfg = load_config(configs_dir / "bit" / "bit_r18_256x256_40k_levircd.py")
 

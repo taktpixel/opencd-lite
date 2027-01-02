@@ -18,6 +18,7 @@ from .ifn import IFN
 from .interaction import ChannelExchange, SpatialExchange, TwoIdentity
 from .lightcdnet import LightCDNet
 from .mit import MixVisionTransformer
+from .multidiffnet import MultiDiffNet
 from .necks import FeatureFusionNeck
 from .registry import (
     available_heads,
@@ -40,6 +41,7 @@ __all__ = [
     "BITHead",
     "BitemporalAdapterHead",
     "CGNet",
+    "MultiDiffNet",
     "ChangeStarHead",
     "Changer",
     "ChannelExchange",

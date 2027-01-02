@@ -132,6 +132,56 @@ def test_decode_head_is_trained(synthetic_dataset_root: Path, tmp_path: Path, co
     assert "val/f1" in trainer.callback_metrics
 
 
+def test_multidiffnet_trains_with_deep_supervision(
+    synthetic_dataset_root: Path, tmp_path: Path, configs_dir
+) -> None:
+    """MultiDiffNet's config supervises the attention maps next to the output."""
+    config = load_config(configs_dir / "multidiffnet" / "multidiffnet_256x256_40k_levircd.py")
+    specs = head_loss_specs_from_config(config["model"])
+    assert specs == (
+        HeadLossSpec(indices=(-1,), use_sigmoid=True, apply_decode_head=False),
+        HeadLossSpec(indices=(0, 1, 2, 3, 4), use_sigmoid=True, loss_weight=0.1),
+    )
+    # The auxiliary loss is summed over its outputs before weighting; in
+    # total it must stay below the main prediction loss.
+    assert specs[1].loss_weight * len(specs[1].indices) < specs[0].loss_weight
+
+    detector = build_model(config)
+    detector.train()
+    task = ChangeDetectionTask(detector, head_losses=specs, lr=1e-3)
+    classifier_before = detector.backbone.classifier.weight.detach().clone()
+    attention_before = detector.backbone.attention.attention5.weight.detach().clone()
+
+    trainer = L.Trainer(
+        max_steps=1,
+        accelerator="cpu",
+        logger=False,
+        enable_checkpointing=False,
+        enable_progress_bar=False,
+        limit_val_batches=1,
+        num_sanity_val_steps=0,
+        default_root_dir=str(tmp_path),
+    )
+    trainer.fit(
+        task,
+        DataLoader(BiTemporalFolderDataset(synthetic_dataset_root), batch_size=2, num_workers=0),
+        DataLoader(
+            BiTemporalFolderDataset(
+                synthetic_dataset_root,
+                image_dir_from="val/A",
+                image_dir_to="val/B",
+                label_dir="val/label",
+            ),
+            batch_size=1,
+            num_workers=0,
+        ),
+    )
+    assert trainer.global_step == 1
+    assert not torch.equal(classifier_before, detector.backbone.classifier.weight.detach())
+    assert not torch.equal(attention_before, detector.backbone.attention.attention5.weight.detach())
+    assert "val/f1" in trainer.callback_metrics
+
+
 def test_head_loss_specs_from_identity_head_config() -> None:
     """CGNet-style config: sigmoid BCE on the final and the auxiliary output."""
     specs = head_loss_specs_from_config(

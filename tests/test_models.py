@@ -35,6 +35,87 @@ def test_ifn_encoder_is_shared_and_frozen(ifn_small) -> None:
     assert all(p.grad is None for p in ifn_small.encoder1.parameters())
 
 
+def test_multidiffnet_forward_shapes() -> None:
+    from opencd_lite import MultiDiffNet
+
+    model = MultiDiffNet().eval()
+    with torch.inference_mode():
+        outputs = model(torch.randn(2, 3, 64, 64), torch.randn(2, 3, 64, 64))
+    assert len(outputs) == 6
+    # Attention logits at scales 1/16 ... 1/1, then the final prediction.
+    expected_sizes = [4, 8, 16, 32, 64, 64]
+    for logits, size in zip(outputs, expected_sizes, strict=True):
+        assert logits.shape == (2, 1, size, size)
+
+
+def test_multidiffnet_custom_widths() -> None:
+    from opencd_lite import MultiDiffNet
+
+    model = MultiDiffNet(
+        in_channels=1,
+        encoder_channels=(8, 8, 16, 16),
+        middle_channels=8,
+        attention_channels=4,
+        branch_channels=8,
+        trunk_channels=16,
+        num_trunk_blocks=1,
+        refine_channels=8,
+        out_channels=2,
+    ).eval()
+    with torch.inference_mode():
+        outputs = model(torch.randn(1, 1, 32, 48), torch.randn(1, 1, 32, 48))
+    assert outputs[0].shape == (1, 1, 2, 3)
+    assert outputs[-1].shape == (1, 2, 32, 48)
+
+
+def test_multidiffnet_rejects_sizes_not_divisible_by_16() -> None:
+    import pytest
+
+    from opencd_lite import MultiDiffNet
+
+    model = MultiDiffNet(
+        encoder_channels=(8, 8, 16, 16),
+        middle_channels=8,
+        attention_channels=4,
+        branch_channels=8,
+        trunk_channels=16,
+        num_trunk_blocks=1,
+        refine_channels=8,
+    ).eval()
+    for height, width in ((72, 64), (64, 40)):
+        with pytest.raises(ValueError, match="divisible by 16"):
+            model(torch.randn(1, 3, height, width), torch.randn(1, 3, height, width))
+
+
+def test_multidiffnet_fusion_and_attention_levels() -> None:
+    from opencd_lite.models.multidiffnet import AttentionUNet, SiameseEncoder, fuse_subtract
+
+    a = torch.full((1, 2, 4, 4), 3.0)
+    b = torch.full((1, 2, 4, 4), 1.0)
+    fused = fuse_subtract(a, b)
+    # [a, a - b, b - a, b]: both signed differences are kept.
+    assert fused.shape == (1, 8, 4, 4)
+    assert [fused[0, i, 0, 0].item() for i in range(0, 8, 2)] == [3.0, 2.0, -2.0, 1.0]
+
+    encoder = SiameseEncoder(in_channels=3, channels=(4, 4, 8, 8), middle_channels=4).eval()
+    with torch.inference_mode():
+        feats = encoder(torch.randn(1, 3, 32, 32))
+    # The raw image is the full-resolution level of the pyramid.
+    assert [tuple(f.shape[1:]) for f in feats] == [
+        (3, 32, 32),
+        (4, 16, 16),
+        (4, 8, 8),
+        (4, 4, 4),
+        (4, 2, 2),
+    ]
+
+    unet = AttentionUNet([12, 16, 16, 16, 16], depth=4).eval()
+    inputs = [torch.randn(1, c, 32 // 2**i, 32 // 2**i) for i, c in enumerate([12, 16, 16, 16, 16])]
+    with torch.inference_mode():
+        maps = unet(inputs)
+    assert [tuple(m.shape) for m in maps] == [(1, 1, 32 // 2**i, 32 // 2**i) for i in range(5)]
+
+
 def test_fc_ef_forward_shapes() -> None:
     from opencd_lite import FC_EF
 
@@ -557,6 +638,7 @@ def test_registry_contains_supported_models() -> None:
         "IA_ResNetV1d",
         "IFN",
         "LightCDNet",
+        "MultiDiffNet",
         "SNUNet_ECAM",
         "TinyNet",
         "mmseg.MixVisionTransformer",
