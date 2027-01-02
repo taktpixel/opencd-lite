@@ -6,7 +6,7 @@ build-backend = "hatchling.build"
 name = "opencd-lite"
 # Versioning tracks upstream Open-CD (currently 1.1.0) with a minor bump,
 # signaling "Open-CD 1.1 model assets, new packaging".
-version = "1.3.0"
+version = "1.4.0"
 description = "Lightweight, mmlab-free PyTorch implementation of Open-CD change detection models"
 readme = "README.md"
 license = "Apache-2.0"
